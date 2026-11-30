@@ -26,28 +26,9 @@
           "ado_mcp_team": "{env:AZURE_DEVOPS_MCP_TEAM}",
         },
       },
-      "github": {
-        "type": "remote",
-        "url": "https://api.githubcopilot.com/mcp/",
-        "headers": {
-          "X-MCP-Toolsets": "repos,issues",
-          "X-MCP-Readonly": "true",
-        },
-      },
-      "github-pr": {
-        "type": "remote",
-        "url": "https://api.githubcopilot.com/mcp/",
-        "headers": {
-          "X-MCP-Toolsets": "pull_requests",
-        },
-      },
       "microsoft-docs": {
         "type": "remote",
         "url": "https://learn.microsoft.com/api/mcp",
-      },
-      "terraform": {
-        "type": "local",
-        "command": ["terraform-mcp-server", "stdio", "--toolsets=registry"],
       }
     },
   },
