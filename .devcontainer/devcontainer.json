@@ -2,6 +2,7 @@
     "name": "opencode",
     "image": "mcr.microsoft.com/devcontainers/javascript-node:26-trixie",
     "features": {
+        "ghcr.io/devcontainers/features/terraform:1.5.1": {},
         "ghcr.io/devcontainers-extra/features/opencode:1.0.0": {},
         "ghcr.io/devcontainers-extra/features/pre-commit:2.0.18": {}
     },
