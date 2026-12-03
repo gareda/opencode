@@ -15,11 +15,22 @@ provider "azurerm" {
 
 ## Patrones de los recursos
 
-Los recursos generados del proveedor de AzureRM deben seguir:
+Los recursos generados o actualizados siempre deben:
 
-- Los primeros atributos y siguiendo este orden deben ser: `name`, `resource_group_name`, `location`, `tags`. Si algún atributo no esta soportado, se omite.
-- Si existe algún `resource` o `data` de `azurerm_resource_group`, los recursos generados deben heredar los valores de `resource_group_name`, `location` y `tags`. En caso de que haya más de uno, debe ser consultado con el usuario, dándole la opción de elegir si uno para todos en esta petición, o seleccionar individualmente. No asumir como contexto la selección, cada nueva solicitud, nueva consulta.
-- Las etiquetas deben definirse directamente en `azurerm_resource_group`.
+- Tener como primeros atributos y siguiendo el siguiente orden: `name`, `resource_group_name`, `location`, `tags`. Si algún atributo no está soportado por el recurso en cuestión, se omite.
+
+- Si existe algún `resource` o `data` de tipo `azurerm_resource_group`:
+  - Los atributos `location` y `tags` deben definirse sin uso de locales.
+  <!-- , y las variables solo deben establecerse cuando sea solicitado un workspace multi-entorno. -->
+  - El resto de recursos deben heredar los atributos `resource_group_name`, `location` y `tags` del `resource` o `data` correspondiente.
+  - En caso de que se definan múltiples `azurerm_resource_group`, se debe consultar con el usuario cuál utilizar para los recursos que heredan sus atributos. Se le debe permitir escoger la opción de elegir si uno para todos los recursos o seleccionar individualmente. No asumir como contexto la selección, cada nueva solicitud debe ser consultada nuevamente.
+
+## Nomenclatura
+
+Los nombre de los recursos y los nombre de los bloques son cosas diferentes y deben tener nombres diferentes. Por definición:
+
+- El nombre del recurso es el atributo `name` dentro del bloque de recurso.
+- El nombre del bloque de recurso es el identificador propio del bloque, y afecta los bloques: `resource`, `data` y `module`.
 
 ## Configuraciones por defecto
 

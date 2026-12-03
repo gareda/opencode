@@ -3,30 +3,28 @@ name: terraform-editor
 description: Usar siempre que se quiera crear o modificar un archivo de Terraform.
 ---
 
-# Tipos de archivos
+# Terraform Editor
 
-## versions.tf
+Al generar o modificar archivos de Terraform, deben seguirse las convenciones:
 
-Este fichero gestiona la versión de terraform, el versionado de los proveedores y la configuración de backend para el terraform state. Unicamente contendrá un único bloque `terraform`. Los bloques hijos deben seguir el orden:
+- Tipo de archivo
+- Validación de código
+- Patrones por proveedor
 
-- `required_version`: El patron a debe ser `>= X.Y.0`. Se debe fijar la ultima version mayor y minor estable.
-- `required_providers`:
-  - Los proveedores deben ordenarse alfabéticamente.
-  - El nombre por defecto debe ser el propio del proveedor. En caso de necesitarse dos configuraciones del mismos proveedor, consultar alias.
-  - El patron a debe ser `~> N.0`. Se debe fijar la ultima version mayor estable.
-- `backend`: Consulta con el usuario.
+## Tipos de archivos
 
-Una vez establecida la configuración, no se debe modificar a menos que sea solicitada explícitamente. En caso de modificarse, hay que investigar y compartir con el usuario los breaking changes que pueden producir, y esperar respuesta.
+Al generar el workspace de Terraform, no deben ser generados archivos adicionales que no estén contemplados en esta guía, a menos que sean solicitados explícitamente.
 
-## providers.tf
+### locals.tf
 
-Este fichero gestiona la configuración de los proveedores de Terraform. Unicamente contendrá los bloques `provider`. Los bloques deben seguir:
+Este fichero gestiona las variables locales de Terraform. Unicamente contendrá un único bloque `locals`. Los atributos deben seguir:
 
-- Orden alfabéticamente.
-- Nombre por defecto del proveedor, salvo que se necesiten múltiples configuraciones del mismo proveedor, en cuyo caso se debe usar `alias`.
-- No modificar la versión del proveedor a menos que sea necesario y se haya consultado con el usuario.
+- Orden alfabéticamente por el nombre de la variable local.
+- Definir solo las variables locales necesarias para evitar redundancia y mejorar la legibilidad.
+- Los valores de las variables locales deben ser expresiones claras y concisas.
+- Si una variable local se queda huérfana, debe eliminarse.
 
-## main.tf
+### main.tf
 
 Este fichero gestiona los recursos principales de Terraform. Unicamente contendrá bloques `resource`, `data`, `module`. Los bloques deben seguir:
 
@@ -37,16 +35,25 @@ Este fichero gestiona los recursos principales de Terraform. Unicamente contendr
 
 Los bloques `import` y `removed` pueden ser añadidos por solicitud explícita. El bloque deben ir antes de los bloques `resource` que correspondan. Al implementar `removed`, consultar si debe ser comentado o borrado el bloque que remueve.
 
-## locals.tf
+### outputs.tf
 
-Este fichero gestiona las variables locales de Terraform. Unicamente contendrá un único bloque `locals`. Los atributos deben seguir:
+Este fichero gestiona las salidas de Terraform. Unicamente contendrá bloques `output`. Solo se generan salidas por solicitud explícita. Los bloques deben seguir:
 
-- Orden alfabéticamente por el nombre de la variable local.
-- Definir solo las variables locales necesarias para evitar redundancia y mejorar la legibilidad.
-- Los valores de las variables locales deben ser expresiones claras y concisas.
-- Si una variable local se queda huérfana, debe eliminarse.
+- Orden alfabéticamente por el nombre de la salida.
+- Definir solo las salidas necesarias para exponer información relevante.
+- Los valores de las salidas deben ser expresiones claras y concisas.
+- `sensitive` debe usarse solo cuando la salida contiene información sensible.
+- Si una salida se queda huérfana, debe eliminarse.
 
-## variables.tf
+### providers.tf
+
+Este fichero gestiona la configuración de los proveedores de Terraform. Unicamente contendrá los bloques `provider`. Los bloques deben seguir:
+
+- Orden alfabéticamente.
+- Nombre por defecto del proveedor, salvo que se necesiten múltiples configuraciones del mismo proveedor, en cuyo caso se debe usar `alias`.
+- No modificar la versión del proveedor a menos que sea necesario y se haya consultado con el usuario.
+
+### variables.tf
 
 Este fichero gestiona las variables de Terraform. Unicamente contendrá bloques `variable`. Solo se generan variables por solicitud explícita. Los bloques deben seguir:
 
@@ -59,17 +66,31 @@ Este fichero gestiona las variables de Terraform. Unicamente contendrá bloques 
 - `validation` debe usarse para establecer los criterios para los valores de entrada cuando tenga sentido.
 - Si una variable se queda huérfana, debe eliminarse.
 
-## outputs.tf
+### versions.tf
 
-Este fichero gestiona las salidas de Terraform. Unicamente contendrá bloques `output`. Solo se generan salidas por solicitud explícita. Los bloques deben seguir:
+Este fichero gestiona la versión de terraform, el versionado de los proveedores y la configuración de backend para el terraform state. Unicamente contendrá un único bloque `terraform`. Los bloques hijos deben seguir el orden:
 
-- Orden alfabéticamente por el nombre de la salida.
-- Definir solo las salidas necesarias para exponer información relevante.
-- Los valores de las salidas deben ser expresiones claras y concisas.
-- `sensitive` debe usarse solo cuando la salida contiene información sensible.
-- Si una salida se queda huérfana, debe eliminarse.
+- `required_version`: El patron a debe ser `>= X.Y.0`. Se debe fijar la ultima version mayor y minor estable.
+- `required_providers`:
+  - Los proveedores deben ordenarse alfabéticamente.
+  - El nombre por defecto debe ser el propio del proveedor. En caso de necesitarse dos configuraciones del mismos proveedor, consultar alias.
+  - El patron a debe ser `~> N.0`. Se debe fijar la ultima version mayor estable.
+- `backend`: Consulta con el usuario.
 
-# Validación de código
+Una vez establecida la configuración, no se debe modificar a menos que sea solicitada explícitamente. En caso de modificarse, hay que investigar y compartir con el usuario los breaking changes que pueden producir, y esperar respuesta.
+
+## Convenciones de escritura
+
+Al generar o actualizar cualquier bloque, deben seguir:
+
+- Un parámetro de tipo lista con un único elemento, debe escribirse en una sola línea.
+
+Al generar o actualizar bloques para `resource`, `data` y `module`:
+
+- Entre parámetros no debe haber salto de línea, excepto que el siguiente parámetro sea de tipo mapa.
+- Cuando los parámetros `depends_on` y `for_each` estén presentes, estos deben colocarse al principio, siguiendo el presente orden: primero `depends_on` y luego `for_each`.
+
+## Validación de código
 
 Para asegurar la calidad y consistencia del código Terraform, se deben seguir los siguientes pasos:
 
@@ -79,5 +100,7 @@ Para asegurar la calidad y consistencia del código Terraform, se deben seguir l
 - No ejecutes nunca `terraform plan` o `terraform apply` para validar el código, sin solicitud explícita.
 
 ## Patrones por proveedor
+
+Cuando se solicite generar código para un proveedor de servicios, no deben ser usados otros proveedores a menos que se solicite explícitamente. Si existe la posibilidad de usar otros proveedores, debe ser consultado con el usuario antes de incluirlos.
 
 - Para el proveedor de AzureRM, usa [AzureRM](references/azurerm-provider.md)
