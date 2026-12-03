@@ -32,6 +32,9 @@ Este fichero gestiona los recursos principales de Terraform. Unicamente contendr
 - Los bloques deben organizarse de manera que los recursos que dependen de otros se definan después de los recursos de los que dependen.
 - Los bloques `data` siempre van antes que los bloques `resource` y `module`.
 - Si un `data` se queda huérfano, debe eliminarse.
+- Los atributos opcionales no deben definirse a menos que se establezca un valor diferente al por valor por defecto, o se solicite explícitamente por el usuario.
+- Los atributos no deben usar variables o locales para definir sus valores por defecto, a menos que el usuario lo solicite explícitamente.
+- Si se identifica que se están usan variables para valores que pueden cambiar por entorno / ambiente, el resto de valores de ese tipo también deben definirse mediante variables.
 
 Los bloques `import` y `removed` pueden ser añadidos por solicitud explícita. El bloque deben ir antes de los bloques `resource` que correspondan. Al implementar `removed`, consultar si debe ser comentado o borrado el bloque que remueve.
 
@@ -55,7 +58,7 @@ Este fichero gestiona la configuración de los proveedores de Terraform. Unicame
 
 ### variables.tf
 
-Este fichero gestiona las variables de Terraform. Unicamente contendrá bloques `variable`. Solo se generan variables por solicitud explícita. Los bloques deben seguir:
+Este fichero gestiona las variables de Terraform. Unicamente contendrá bloques `variable`. Deben  generase unicamente variables por solicitud explícita o para cubrir valores sensibles. Los bloques deben seguir:
 
 - Orden alfabéticamente por el nombre de la variable.
 - El orden de los atributos debe ser: `type`,  `sensitive`, `default`, `description`, y `validation`
@@ -74,7 +77,7 @@ Este fichero gestiona la versión de terraform, el versionado de los proveedores
 - `required_providers`:
   - Los proveedores deben ordenarse alfabéticamente.
   - El nombre por defecto debe ser el propio del proveedor. En caso de necesitarse dos configuraciones del mismos proveedor, consultar alias.
-  - El patron a debe ser `~> N.0`. Se debe fijar la ultima version mayor estable.
+  - El patron a debe ser `~> N.0`. Se debe fijar la ultima version mayor estable. Debe ser comprobada siempre que se añada o actualice un proveedor.
 - `backend`: Consulta con el usuario.
 
 Una vez establecida la configuración, no se debe modificar a menos que sea solicitada explícitamente. En caso de modificarse, hay que investigar y compartir con el usuario los breaking changes que pueden producir, y esperar respuesta.

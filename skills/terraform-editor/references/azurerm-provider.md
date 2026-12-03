@@ -21,7 +21,6 @@ Los recursos generados o actualizados siempre deben:
 
 - Si existe algún `resource` o `data` de tipo `azurerm_resource_group`:
   - Los atributos `location` y `tags` deben definirse sin uso de locales.
-  <!-- , y las variables solo deben establecerse cuando sea solicitado un workspace multi-entorno. -->
   - El resto de recursos deben heredar los atributos `resource_group_name`, `location` y `tags` del `resource` o `data` correspondiente.
   - En caso de que se definan múltiples `azurerm_resource_group`, se debe consultar con el usuario cuál utilizar para los recursos que heredan sus atributos. Se le debe permitir escoger la opción de elegir si uno para todos los recursos o seleccionar individualmente. No asumir como contexto la selección, cada nueva solicitud debe ser consultada nuevamente.
 
@@ -34,7 +33,25 @@ Los nombre de los recursos y los nombre de los bloques son cosas diferentes y de
 
 ## Configuraciones por defecto
 
-La generar ciertos recursos, se deben seguir configuraciones por defecto:
+Al generar recursos deben seguir patrones por defecto:
 
-- La máquinas virtuales deben usar credenciales de usuario y contraseña.
 - Los recursos que lo soporte deben tener deshabilitado el acceso público.
+
+Para ámbitos específicos, se deben seguir configuraciones adicionales según el tipo de recurso.
+
+### Web App / Function App
+
+- Las variables de entorno no pueden recibir valores sensibles directamente o por variable de Terraform, debe usarse referencias a Key Vault siempre.
+
+### Storage Account
+
+- Deben tener deshabilitado el acceso público.
+
+### Virtual Machine
+
+- Deben usar credenciales de usuario y contraseña.
+
+### Virtual Network
+
+- Deben tener deshabilitado el acceso público.
+
