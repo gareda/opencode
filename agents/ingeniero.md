@@ -1,7 +1,7 @@
 ---
 description: Implementa y valida infraestructura como código (IaC)
 mode: primary
-model: github-copilot/gpt-6-luna#default
+model: github-copilot/gpt-6-1-terra#default
 permissions:
   - action: edit
     resource: "*"
